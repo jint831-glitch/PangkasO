@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pangkas O — Barbershop</title>
+    <meta name="theme-color" content="#f59e0b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif']
+                    },
+                    colors: {
+                        charcoal: {
+                            950: '#09090b',
+                            900: '#121215',
+                            800: '#1c1c21',
+                            700: '#2a2a32'
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @media print {
+            body * { visibility: hidden; }
+            #modal-receipt, #modal-receipt * { visibility: visible; }
+            #modal-receipt {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #09090b !important;
+                padding: 16px !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-charcoal-950 text-zinc-100 font-sans antialiased selection:bg-gold-500/30 selection:text-gold-300 min-h-screen flex flex-col">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none no-print"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-charcoal-950/90 backdrop-blur-md border-b border-charcoal-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <button type="button" onclick="switchMainView('public')" class="flex items-center gap-3 text-left group">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 text-charcoal-950 font-serif font-extrabold text-xl flex items-center justify-center shadow-lg shadow-gold-500/20">
+                    O
+                </div>
+                <div>
+                    <h1 class="font-serif text-lg sm:text-xl font-bold text-white leading-none group-hover:text-gold-400 transition">Pangkas O</h1>
+                    <p class="text-[11px] text-gold-400 font-medium tracking-wider uppercase mt-0.5">Barbershop</p>
+                </div>
+            </button>
+
+            <nav class="flex items-center gap-2">
+                <button type="button" id="nav-public" onclick="switchMainView('public')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-charcoal-950 transition">
+                    Pelanggan
+                </button>
+                <button type="button" id="nav-kasir" onclick="handleKasirNavClick()" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/60 hover:text-gold-400 flex items-center gap-1.5 transition">
+                    <i data-lucide="lock" id="kasir-lock-icon" class="w-3.5 h-3.5 text-gold-400"></i>
+                    <span>Kasir</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== HALAMAN PUBLIK ==================== -->
+    <main id="view-public" class="flex-1">
+        <!-- Hero -->
+        <section class="relative overflow-hidden border-b border-charcoal-800 bg-gradient-to-b from-charcoal-900 via-charcoal-950 to-charcoal-950">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-7 space-y-5">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="wib-status-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border bg-emerald-500/15 border-emerald-500/40 text-emerald-300">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Memuat status WIB...
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-charcoal-800 border border-charcoal-700 text-zinc-300">
+                            <i data-lucide="clock" class="w-3.5 h-3.5 text-gold-400"></i>
+                            Buka Setiap Hari: 10:00 – 22:00 WIB
+                        </span>
+                    </div>
+
+                    <h2 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-tight">
+                        Potongan Rapi &amp; Presisi di <span class="text-gold-400">Pangkas O</span>
+                    </h2>
+                    <p class="text-zinc-400 text-sm sm:text-base max-w-2xl leading-relaxed">
+                        Pilih capster <strong class="text-white">Surya</strong> atau <strong class="text-white">Asep</strong>, tentukan jam booking sesuai jadwal Anda, dan pantau antrian secara langsung.
+                    </p>
+
+                    <div class="flex flex-wrap gap-3 pt-1">
+                        <a href="#booking-section" class="px-6 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 transition">
+                            Ambil Antrian Sekarang
+                        </a>
+                        <a href="#price-section" class="px-6 py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 border border-charcoal-700 text-white font-bold text-sm transition">
+                            Lihat Daftar Harga
+                        </a>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5">
+                        <p class="text-xs text-zinc-400">Tarif Mulai</p>
+                        <p class="text-2xl font-extrabold text-gold-400 mt-1">Rp 15.000</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">Cukur Jenggot / Kumis</p>
+                    </div>
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5">
+                        <p class="text-xs text-zinc-400">Pangkas Dewasa</p>
+                        <p class="text-2xl font-extrabold text-white mt-1">Rp 35.000</p>
+                        <p class="text-[11px] text-zinc-500 mt-1">Presisi &amp; styling</p>
+                    </div>
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5 col-span-2 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-xs text-zinc-400">Antrian Menunggu Saat Ini</p>
+                            <p id="hero-waiting-count" class="text-2xl font-extrabold text-emerald-400 mt-0.5">0 Orang</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                            <i data-lucide="scissors" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-14">
+            <!-- 1. Daftar Harga Layanan (4 Kartu) -->
+            <section id="price-section" class="scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                        <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em] mb-1">Transparan &amp; Terjangkau</p>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">Daftar Harga Layanan</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-400">Harga berlaku untuk booking online maupun walk-in</p>
+                </div>
+                <div id="public-prices-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- 2. Profil Capster -->
+            <section id="capster-section" class="scroll-mt-24">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+                    <div>
+                        <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em] mb-1">Tim Capster</p>
+                        <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white">Surya &amp; Asep</h3>
+                    </div>
+                    <p class="text-xs sm:text-sm text-zinc-400">Status ketersediaan &amp; jumlah antrian real-time</p>
+                </div>
+                <div id="public-capsters-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </section>
+
+            <!-- 3. Booking & Pantauan Live -->
+            <section id="booking-section" class="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Form Ambil Antrian -->
+                <div class="lg:col-span-5 bg-charcoal-900 border border-gold-500/30 rounded-2xl p-6 sm:p-7 shadow-xl">
+                    <div class="mb-5">
+                        <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em] mb-1">Booking Online</p>
+                        <h3 class="font-serif text-2xl font-bold text-white">Ambil Nomor Antrian</h3>
+                        <p class="text-xs text-zinc-400 mt-1">Pilih layanan, capster, jam booking, dan metode pembayaran.</p>
+                    </div>
+
+                    <form id="public-booking-form" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Pelanggan <span class="text-rose-400">*</span></label>
+                            <input type="text" id="book-name" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">No. WhatsApp / HP <span class="text-zinc-500 font-normal">(Opsional)</span></label>
+                            <input type="tel" id="book-phone" placeholder="Contoh: 081234567890" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white placeholder-zinc-500 text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-2">Pilih Capster</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-capster" value="Surya" checked onchange="renderBookingTimeSlots()" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">
+                                        <span class="text-xs font-bold block">Surya</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-capster" value="Asep" onchange="renderBookingTimeSlots()" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">
+                                        <span class="text-xs font-bold block">Asep</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-capster" value="Siapa Saja" onchange="renderBookingTimeSlots()" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">
+                                        <span class="text-xs font-bold block">Siapa Saja</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="book-time" class="block text-xs font-semibold text-zinc-300">Mau di-booking jam berapa? <span class="text-rose-400">*</span></label>
+                                <button type="button" onclick="selectNearestFreeSlot()" class="text-[11px] font-bold text-gold-400 hover:underline">Jam kosong terdekat</button>
+                            </div>
+                            <select id="book-time" required class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500"></select>
+                            <div id="book-quick-slots" class="flex flex-wrap gap-1.5 mt-2"></div>
+                            <p id="book-time-status" class="text-[11px] text-emerald-400 mt-1.5"></p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-2">Pilih Layanan (Bisa lebih dari 1)</label>
+                            <div id="book-services-list" class="space-y-2"></div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-2">Metode Pembayaran</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-payment" value="Tunai" checked class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center text-xs font-bold peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">Tunai</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-payment" value="QRIS" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center text-xs font-bold peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">QRIS</div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="book-payment" value="Transfer" class="peer sr-only">
+                                    <div class="p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-center text-xs font-bold peer-checked:border-gold-500 peer-checked:bg-gold-500/10 peer-checked:text-gold-400 transition">Transfer</div>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-charcoal-950 border border-charcoal-800 flex items-center justify-between">
+                            <span class="text-xs text-zinc-400 font-semibold">Estimasi Total</span>
+                            <span id="book-total-display" class="text-lg font-extrabold text-gold-400">Rp 35.000</span>
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 transition">
+                            Dapatkan Tiket Antrian
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Pantauan Antrian Live -->
+                <div class="lg:col-span-7 bg-charcoal-900 border border-charcoal-800 rounded-2xl p-6 sm:p-7 space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em] mb-1">Real-Time</p>
+                            <h3 class="font-serif text-2xl font-bold text-white">Pantauan Antrian Live</h3>
+                        </div>
+                        <div class="inline-flex rounded-xl bg-charcoal-950 border border-charcoal-800 p-1">
+                            <button type="button" id="pq-filter-ALL" onclick="setPublicQueueFilter('ALL')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-charcoal-950 transition">Semua</button>
+                            <button type="button" id="pq-filter-Surya" onclick="setPublicQueueFilter('Surya')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Surya</button>
+                            <button type="button" id="pq-filter-Asep" onclick="setPublicQueueFilter('Asep')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition">Asep</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3">Sedang Dipangkas</h4>
+                        <div id="public-serving-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Daftar Menunggu</h4>
+                            <span id="public-waiting-count" class="text-xs font-bold text-gold-400">0 orang</span>
+                        </div>
+                        <div id="public-waiting-list" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Footer -->
+        <footer class="border-t border-charcoal-800 bg-charcoal-950 py-6 mt-12 no-print">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-500/30 flex items-center justify-center text-gold-400">
+                        <i data-lucide="scissors" class="w-3.5 h-3.5"></i>
+                    </div>
+                    <span class="font-semibold text-zinc-200">Pangkas O — Barbershop</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="showInstallTip()" class="px-3 py-1.5 rounded-lg bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/50 hover:text-gold-400 transition">
+                        Tambah ke Layar Utama
+                    </button>
+                    <p>&copy; <span id="footer-year"></span> Pangkas O. Buka Setiap Hari: 10:00 – 22:00 WIB.</p>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==================== HALAMAN KASIR (OWNER) ==================== -->
+    <main id="view-kasir" class="flex-1 hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-charcoal-800 pb-5">
+                <div>
+                    <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em] mb-1">Area Pemilik</p>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white">Dashboard Kasir Pangkas O</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="switchKasirTab('overview')" id="ktab-overview" class="px-4 py-2 rounded-xl text-xs font-bold bg-gold-500 text-charcoal-950 transition">Antrian &amp; Omset</button>
+                    <button type="button" onclick="switchKasirTab('walkin')" id="ktab-walkin" class="px-4 py-2 rounded-xl text-xs font-bold bg-charcoal-800 text-zinc-300 hover:text-white transition">Walk-in &amp; Bayar</button>
+                    <button type="button" onclick="switchKasirTab('history')" id="ktab-history" class="px-4 py-2 rounded-xl text-xs font-bold bg-charcoal-800 text-zinc-300 hover:text-white transition">Riwayat</button>
+                    <button type="button" onclick="switchKasirTab('settings')" id="ktab-settings" class="px-4 py-2 rounded-xl text-xs font-bold bg-charcoal-800 text-zinc-300 hover:text-white transition">Pengaturan</button>
+                    <button type="button" onclick="lockKasir()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 border border-rose-500/40 text-rose-300 hover:bg-rose-500 hover:text-white transition">Kunci</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: Overview & Antrian -->
+            <section id="kpanel-overview" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5">
+                        <p class="text-xs text-zinc-400">Total Omset</p>
+                        <p id="stat-revenue" class="text-2xl font-extrabold text-gold-400 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5">
+                        <p class="text-xs text-zinc-400">Jumlah Transaksi</p>
+                        <p id="stat-tx-count" class="text-2xl font-extrabold text-white mt-1">0</p>
+                    </div>
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5">
+                        <p class="text-xs text-zinc-400">Antrian Aktif</p>
+                        <p id="stat-waiting" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+                    </div>
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-5 space-y-2.5">
+                        <p class="text-xs text-zinc-400 font-semibold">Omset per Capster</p>
+                        <div class="text-xs">
+                            <div class="flex justify-between mb-1"><span class="text-zinc-300">Surya</span><span id="stat-surya-rev" class="font-bold text-emerald-400">Rp 0</span></div>
+                            <div class="h-1.5 rounded-full bg-charcoal-800 overflow-hidden"><div id="bar-surya-rev" class="h-full bg-emerald-400 rounded-full" style="width:0%"></div></div>
+                        </div>
+                        <div class="text-xs">
+                            <div class="flex justify-between mb-1"><span class="text-zinc-300">Asep</span><span id="stat-asep-rev" class="font-bold text-sky-400">Rp 0</span></div>
+                            <div class="h-1.5 rounded-full bg-charcoal-800 overflow-hidden"><div id="bar-asep-rev" class="h-full bg-sky-400 rounded-full" style="width:0%"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Capster -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="kasir-capsters-controls"></div>
+
+                <!-- Manajemen Antrian -->
+                <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-6">
+                    <h3 class="font-serif text-xl font-bold text-white mb-4">Manajemen Antrian</h3>
+                    <div id="kasir-queue-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- Tab 2: Walk-in & Bayar -->
+            <section id="kpanel-walkin" class="hidden">
+                <form id="kasir-payment-form" class="max-w-2xl bg-charcoal-900 border border-charcoal-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-serif text-xl font-bold text-white">Transaksi Walk-in / Pembayaran</h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Nama Pelanggan</label>
+                            <input type="text" id="pay-name" required placeholder="Walk-in" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Capster</label>
+                            <select id="pay-capster" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                                <option value="Surya">Surya</option>
+                                <option value="Asep">Asep</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Jam Booking / Sesi</label>
+                        <select id="pay-time" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500"></select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 mb-2">Layanan</label>
+                        <div id="pay-services-list" class="space-y-2"></div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Metode</label>
+                            <select id="pay-method" onchange="updatePaymentChange()" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                                <option value="Tunai">Tunai</option>
+                                <option value="QRIS">QRIS</option>
+                                <option value="Transfer">Transfer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Uang Diterima (Rp)</label>
+                            <input type="number" id="pay-cash" min="0" step="1000" value="35000" oninput="updatePaymentChange()" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div class="p-3 rounded-xl bg-charcoal-950 border border-charcoal-800 flex flex-col justify-center">
+                            <span class="text-[11px] text-zinc-400">Kembalian</span>
+                            <span id="pay-change-display" class="text-base font-extrabold text-emerald-400">Rp 0</span>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-charcoal-950 border border-gold-500/30 flex items-center justify-between">
+                        <span class="text-sm font-semibold text-zinc-300">Total Tagihan</span>
+                        <span id="pay-total-display" class="text-xl font-extrabold text-gold-400">Rp 35.000</span>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-extrabold text-sm transition">
+                        Simpan &amp; Cetak Struk
+                    </button>
+                </form>
+            </section>
+
+            <!-- Tab 3: Riwayat -->
+            <section id="kpanel-history" class="hidden space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4">
+                    <div class="flex flex-wrap gap-2">
+                        <input type="text" id="history-search" oninput="renderHistoryTable()" placeholder="Cari nama / ID struk..." class="px-3.5 py-2 rounded-xl bg-charcoal-800 border border-charcoal-700 text-xs text-white focus:outline-none focus:border-gold-500">
+                        <select id="history-capster-filter" onchange="renderHistoryTable()" class="px-3.5 py-2 rounded-xl bg-charcoal-800 border border-charcoal-700 text-xs text-white">
+                            <option value="ALL">Semua Capster</option>
+                            <option value="Surya">Surya</option>
+                            <option value="Asep">Asep</option>
+                        </select>
+                    </div>
+                    <button type="button" onclick="exportHistoryCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">
+                        Ekspor CSV
+                    </button>
+                </div>
+
+                <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-charcoal-950 text-zinc-400 uppercase border-b border-charcoal-800">
+                            <tr>
+                                <th class="py-3 px-4">ID</th>
+                                <th class="py-3 px-4">Waktu</th>
+                                <th class="py-3 px-4">Pelanggan</th>
+                                <th class="py-3 px-4">Capster</th>
+                                <th class="py-3 px-4">Jam</th>
+                                <th class="py-3 px-4">Layanan</th>
+                                <th class="py-3 px-4">Metode</th>
+                                <th class="py-3 px-4 text-right">Total</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-charcoal-800"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tab 4: Pengaturan -->
+            <section id="kpanel-settings" class="hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+                <form id="change-pin-form" class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-serif text-lg font-bold text-white flex items-center gap-2">
+                        <i data-lucide="key-round" class="w-5 h-5 text-gold-400"></i>
+                        Ubah PIN Kasir
+                    </h3>
+                    <p class="text-xs text-zinc-400">PIN default adalah <code class="text-gold-400">1234</code>. Gunakan 4 digit angka.</p>
+                    <input type="password" id="new-pin-input" maxlength="4" pattern="\d{4}" required placeholder="PIN Baru (4 digit)" class="w-full px-4 py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-white text-sm focus:outline-none focus:border-gold-500">
+                    <button type="submit" class="px-5 py-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-charcoal-950 font-extrabold text-xs transition">Simpan PIN Baru</button>
+                </form>
+
+                <div class="bg-charcoal-900 border border-rose-500/30 rounded-2xl p-6 space-y-4">
+                    <h3 class="font-serif text-lg font-bold text-rose-400 flex items-center gap-2">
+                        <i data-lucide="database" class="w-5 h-5"></i>
+                        Backup, Restore &amp; Reset Data
+                    </h3>
+                    <p class="text-xs text-zinc-400">Jam operasional: <strong>Buka Setiap Hari 10:00 – 22:00 WIB</strong>. Simpan cadangan JSON atau reset ke data awal.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="backupDataJSON()" class="px-4 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/50 text-xs font-bold transition">Backup JSON</button>
+                        <label class="cursor-pointer px-4 py-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/50 text-xs font-bold transition">
+                            Restore JSON
+                            <input type="file" id="restore-json-input" accept="application/json" onchange="restoreDataJSON(event)" class="sr-only">
+                        </label>
+                        <button type="button" onclick="openResetConfirm()" class="px-4 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition">Reset Data</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ==================== MODAL PIN KASIR ==================== -->
+    <div id="modal-pin" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+        <div class="bg-charcoal-900 border border-gold-500/40 rounded-2xl p-6 max-w-sm w-full text-center space-y-5">
+            <div>
+                <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-500/30 text-gold-400 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="lock" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-serif text-xl font-bold text-white">PIN Kasir Pangkas O</h3>
+                <p class="text-xs text-zinc-400 mt-1">Masukkan 4 digit PIN pemilik (default: 1234)</p>
+            </div>
+            <div id="pin-dots" class="flex justify-center gap-3"></div>
+            <div class="grid grid-cols-3 gap-2.5">
+                <button type="button" onclick="appendPin('1')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">1</button>
+                <button type="button" onclick="appendPin('2')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">2</button>
+                <button type="button" onclick="appendPin('3')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">3</button>
+                <button type="button" onclick="appendPin('4')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">4</button>
+                <button type="button" onclick="appendPin('5')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">5</button>
+                <button type="button" onclick="appendPin('6')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">6</button>
+                <button type="button" onclick="appendPin('7')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">7</button>
+                <button type="button" onclick="appendPin('8')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">8</button>
+                <button type="button" onclick="appendPin('9')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">9</button>
+                <button type="button" onclick="clearPin()" class="py-3.5 rounded-xl bg-charcoal-950 border border-charcoal-800 text-zinc-400 text-xs font-bold">Hapus</button>
+                <button type="button" onclick="appendPin('0')" class="py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-bold text-base">0</button>
+                <button type="button" onclick="closeModal('modal-pin')" class="py-3.5 rounded-xl bg-rose-500/15 text-rose-300 text-xs font-bold">Batal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL TIKET ANTRIAN ==================== -->
+    <div id="modal-ticket" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+        <div class="bg-charcoal-900 border border-gold-500/40 rounded-2xl p-6 max-w-sm w-full text-center">
+            <p class="text-gold-400 text-xs font-bold uppercase tracking-[0.2em]">Tiket Digital</p>
+            <div id="ticket-number" class="text-5xl font-extrabold text-white my-3">A-01</div>
+            <p id="ticket-est" class="text-xs text-emerald-400 font-semibold mb-4"></p>
+            <div class="text-left space-y-2 text-xs bg-charcoal-800/70 rounded-xl p-4 mb-5">
+                <div class="flex justify-between gap-2"><span class="text-zinc-400">Nama</span><span id="ticket-name" class="font-semibold text-white"></span></div>
+                <div class="flex justify-between gap-2"><span class="text-zinc-400">Capster</span><span id="ticket-capster" class="font-semibold text-gold-400"></span></div>
+                <div class="flex justify-between gap-2"><span class="text-zinc-400">Jam Booking</span><span id="ticket-time" class="font-semibold text-emerald-400"></span></div>
+                <div class="flex justify-between gap-2"><span class="text-zinc-400">Layanan</span><span id="ticket-services" class="font-semibold text-white text-right"></span></div>
+                <div class="flex justify-between gap-2 pt-2 border-t border-charcoal-700"><span class="text-zinc-300 font-bold">Estimasi</span><span id="ticket-total" class="font-extrabold text-gold-400"></span></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="copyTicketSummary()" class="py-3 rounded-xl bg-charcoal-800 border border-charcoal-700 text-zinc-200 font-bold text-xs">Salin Tiket</button>
+                <button type="button" onclick="closeModal('modal-ticket')" class="py-3 rounded-xl bg-gold-500 text-charcoal-950 font-bold text-xs">Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL STRUK DIGITAL ==================== -->
+    <div id="modal-receipt" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl p-6 max-w-sm w-full space-y-4">
+            <div id="receipt-content" class="bg-white text-charcoal-950 rounded-xl p-4 font-mono text-xs space-y-2"></div>
+            <div class="grid grid-cols-3 gap-2 no-print">
+                <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white text-xs font-bold flex items-center justify-center gap-1">
+                    <i data-lucide="printer" class="w-3.5 h-3.5 text-gold-400"></i>Cetak
+                </button>
+                <button type="button" onclick="copyReceiptText()" class="py-2.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white text-xs font-bold flex items-center justify-center gap-1">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-gold-400"></i>Salin
+                </button>
+                <button type="button" onclick="sendReceiptWhatsApp()" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>WA
+                </button>
+            </div>
+            <button type="button" onclick="closeModal('modal-receipt')" class="w-full py-2.5 rounded-xl bg-gold-500 text-charcoal-950 font-bold text-xs no-print">Tutup</button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL KONFIRMASI ==================== -->
+    <div id="modal-confirm" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4 no-print">
+        <div class="bg-charcoal-900 border border-charcoal-700 rounded-2xl p-6 max-w-sm w-full space-y-4">
+            <h3 id="confirm-title" class="font-serif text-lg font-bold text-white">Konfirmasi</h3>
+            <p id="confirm-desc" class="text-xs text-zinc-400"></p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="closeModal('modal-confirm')" class="py-2.5 rounded-xl bg-charcoal-800 text-zinc-300 font-bold text-xs">Batal</button>
+                <button type="button" id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SERVICES = [
+            { id: 's1', name: 'Dewasa', price: 35000, duration: '30 mnt', desc: 'Potong rambut dewasa rapi & presisi' },
+            { id: 's2', name: 'Pelajar', price: 30000, duration: '25 mnt', desc: 'Potongan pelajar / mahasiswa' },
+            { id: 's3', name: 'Anak-anak', price: 25000, duration: '25 mnt', desc: 'Potongan nyaman untuk anak' },
+            { id: 's4', name: 'Cukur Jenggot / Kumis', price: 15000, duration: '15 mnt', desc: 'Rapikan jenggot & kumis' }
+        ];
+
+        const BOOKING_SLOTS = [
+            '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
+            '14:00', '14:30', '15:00', '15:30', '16:00', '16:30', '17:00', '17:30',
+            '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'
+        ];
+
+        const STORAGE_KEYS = {
+            PIN: 'pangkas_o_pin',
+            CAPSTERS: 'pangkas_o_capsters',
+            QUEUE: 'pangkas_o_queue',
+            HISTORY: 'pangkas_o_history',
+            COUNTER: 'pangkas_o_counter'
+        };
+
+        let isKasirAuthenticated = false;
+        let currentPinInput = '';
+        let failedPinAttempts = 0;
+        let pinLockUntil = 0;
+        let publicQueueFilter = 'ALL';
+        let activeReceiptTx = null;
+        let activeTicketData = null;
+        let pendingConfirmAction = null;
+
+        const formatRupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+        const formatDateTime = (iso) => new Date(iso).toLocaleString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const palette = type === 'error'
+                ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
+                : type === 'info'
+                    ? 'bg-charcoal-900/95 border-gold-500/40 text-zinc-100'
+                    : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100';
+            toast.className = `pointer-events-auto border rounded-xl px-4 py-3 text-xs font-semibold shadow-xl transition-all duration-300 ${palette}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 250);
+            }, 2800);
+        }
+
+        function copyToClipboardFallback(text, successMsg) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            } catch {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+        }
+
+        function showInstallTip() {
+            showToast('Buka menu browser lalu pilih "Tambah ke Layar Utama" untuk memasang Pangkas O.', 'info');
+        }
+
+        function initStorage(forceReset = false) {
+            if (forceReset || !localStorage.getItem(STORAGE_KEYS.PIN)) {
+                localStorage.setItem(STORAGE_KEYS.PIN, '1234');
+            }
+            if (forceReset || !localStorage.getItem(STORAGE_KEYS.CAPSTERS)) {
+                localStorage.setItem(STORAGE_KEYS.CAPSTERS, JSON.stringify([
+                    { name: 'Surya', specialty: 'Fade, Pompadour & Rapih Modern', available: true },
+                    { name: 'Asep', specialty: 'Potongan Rapi, Undercut & Anak-anak', available: true }
+                ]));
+            }
+            if (forceReset || !localStorage.getItem(STORAGE_KEYS.QUEUE)) {
+                localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify([
+                    { id: 'q1', number: 'A-01', name: 'Rizky', phone: '08123456789', capster: 'Surya', bookingTime: '10:30', paymentMethod: 'Tunai', services: [SERVICES[0]], total: 35000, status: 'serving' },
+                    { id: 'q2', number: 'A-02', name: 'Dika', phone: '', capster: 'Asep', bookingTime: '11:00', paymentMethod: 'QRIS', services: [SERVICES[1]], total: 30000, status: 'waiting' }
+                ]));
+                localStorage.setItem(STORAGE_KEYS.COUNTER, '2');
+            }
+            if (forceReset || !localStorage.getItem(STORAGE_KEYS.HISTORY)) {
+                const now = new Date().toISOString();
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify([
+                    { id: 'INV-001', date: now, name: 'Andi', capster: 'Surya', bookingTime: '10:00', services: [SERVICES[0]], total: 35000, method: 'Tunai', cash: 50000, change: 15000 },
+                    { id: 'INV-002', date: now, name: 'Fajar', capster: 'Asep', bookingTime: '10:30', services: [SERVICES[2], SERVICES[3]], total: 40000, method: 'QRIS', cash: 40000, change: 0 }
+                ]));
+            }
+        }
+
+        const getCapsters = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.CAPSTERS) || '[]');
+        const getQueue = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.QUEUE) || '[]');
+        const getHistory = () => JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function openConfirmModal(title, desc, onOk) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-desc').textContent = desc;
+            pendingConfirmAction = onOk;
+            openModal('modal-confirm');
+        }
+
+        document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+            closeModal('modal-confirm');
+            if (typeof pendingConfirmAction === 'function') {
+                pendingConfirmAction();
+                pendingConfirmAction = null;
+            }
+        });
+
+        function updateWibStatusBadge() {
+            const badge = document.getElementById('wib-status-badge');
+            if (!badge) return;
+            const now = new Date();
+            const wib = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            const hour = wib.getHours();
+            const isOpen = hour >= 10 && hour < 22;
+            badge.className = isOpen
+                ? 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                : 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold border bg-rose-500/15 border-rose-500/40 text-rose-300';
+            badge.innerHTML = `<span class="w-2 h-2 rounded-full ${isOpen ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}"></span>${isOpen ? 'Buka Sekarang • Tutup 22:00 WIB' : 'Sedang Tutup • Buka 10:00 WIB'}`;
+        }
+
+        function getCurrentWibSlotLabel() {
+            const now = new Date();
+            const wib = new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+            const h = String(wib.getHours()).padStart(2, '0');
+            const m = wib.getMinutes() < 30 ? '00' : '30';
+            return `${h}:${m}`;
+        }
+
+        function switchMainView(view) {
+            const pub = document.getElementById('view-public');
+            const kasir = document.getElementById('view-kasir');
+            const navPub = document.getElementById('nav-public');
+            const navKasir = document.getElementById('nav-kasir');
+            if (view === 'kasir') {
+                pub.classList.add('hidden');
+                kasir.classList.remove('hidden');
+                navKasir.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-charcoal-950 flex items-center gap-1.5 transition';
+                navPub.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/60 transition';
+                renderKasirAll();
+            } else {
+                kasir.classList.add('hidden');
+                pub.classList.remove('hidden');
+                navPub.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gold-500 text-charcoal-950 transition';
+                navKasir.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-charcoal-800 border border-charcoal-700 text-zinc-200 hover:border-gold-500/60 hover:text-gold-400 flex items-center gap-1.5 transition';
+                renderPublicAll();
+            }
+        }
+
+        function handleKasirNavClick() {
+            if (isKasirAuthenticated) {
+                switchMainView('kasir');
+            } else {
+                currentPinInput = '';
+                renderPinDots();
+                openModal('modal-pin');
+            }
+        }
+
+        function lockKasir() {
+            isKasirAuthenticated = false;
+            switchMainView('public');
+            showToast('Kasir dikunci.', 'info');
+        }
+
+        function renderPinDots() {
+            const dots = document.getElementById('pin-dots');
+            dots.innerHTML = [0, 1, 2, 3].map(i =>
+                `<span class="w-3.5 h-3.5 rounded-full ${i < currentPinInput.length ? 'bg-gold-400' : 'bg-charcoal-700'}"></span>`
+            ).join('');
+        }
+
+        function appendPin(digit) {
+            if (currentPinInput.length >= 4) return;
+            currentPinInput += digit;
+            renderPinDots();
+            if (currentPinInput.length === 4) verifyPin();
+        }
+
+        function clearPin() {
+            currentPinInput = currentPinInput.slice(0, -1);
+            renderPinDots();
+        }
+
+        function verifyPin() {
+            const now = Date.now();
+            if (now < pinLockUntil) {
+                const sisa = Math.ceil((pinLockUntil - now) / 1000);
+                showToast(`Terlalu banyak percobaan. Tunggu ${sisa} detik.`, 'error');
+                return;
+            }
+            const savedPin = localStorage.getItem(STORAGE_KEYS.PIN) || '1234';
+            if (currentPinInput === savedPin) {
+                failedPinAttempts = 0;
+                pinLockUntil = 0;
+                isKasirAuthenticated = true;
+                closeModal('modal-pin');
+                switchMainView('kasir');
+                showToast('Selamat datang di Dashboard Kasir!');
+            } else {
+                failedPinAttempts += 1;
+                currentPinInput = '';
+                renderPinDots();
+                if (failedPinAttempts >= 3) {
+                    pinLockUntil = Date.now() + 30000;
+                    showToast('PIN salah 3x. Kasir dikunci 30 detik.', 'error');
+                } else {
+                    showToast(`PIN salah (${failedPinAttempts}/3).`, 'error');
+                }
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            const modalPin = document.getElementById('modal-pin');
+            if (!modalPin.classList.contains('hidden')) {
+                if (/^\d$/.test(e.key)) appendPin(e.key);
+                if (e.key === 'Backspace') clearPin();
+                if (e.key === 'Escape') closeModal('modal-pin');
+            }
+        });
+
+        function renderPublicPrices() {
+            const grid = document.getElementById('public-prices-grid');
+            grid.innerHTML = SERVICES.map(s => `
+                <div class="bg-charcoal-900 border border-charcoal-800 hover:border-gold-500/50 rounded-2xl p-5 flex flex-col justify-between transition">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <h4 class="font-serif text-lg font-bold text-white">${s.name}</h4>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-charcoal-800 text-zinc-400">${s.duration}</span>
+                        </div>
+                        <p class="text-xs text-zinc-400">${s.desc}</p>
+                    </div>
+                    <p class="text-2xl font-extrabold text-gold-400 mt-4">${formatRupiah(s.price)}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPublicCapsters() {
+            const capsters = getCapsters();
+            const queue = getQueue();
+            const grid = document.getElementById('public-capsters-grid');
+            grid.innerHTML = capsters.map(c => {
+                const count = queue.filter(q => q.capster === c.name).length;
+                const serving = queue.find(q => q.capster === c.name && q.status === 'serving');
+                return `
+                    <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-6 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-2xl bg-gold-500/15 border border-gold-500/30 text-gold-400 font-serif font-bold text-2xl flex items-center justify-center">
+                                ${c.name[0]}
+                            </div>
+                            <div>
+                                <h4 class="font-serif text-xl font-bold text-white">${c.name}</h4>
+                                <p class="text-xs text-zinc-400 mt-0.5">${c.specialty}</p>
+                                <p class="text-[11px] text-gold-400 mt-1">${serving ? `Sedang memangkas ${serving.number} (${serving.name})` : 'Siap melayani'}</p>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${c.available ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">
+                                ${c.available ? 'Tersedia' : 'Sibuk'}
+                            </span>
+                            <p class="text-xs text-zinc-400 mt-1.5">${count} antrian</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderBookingTimeSlots(preferred = '') {
+            const select = document.getElementById('book-time');
+            const statusEl = document.getElementById('book-time-status');
+            const chosenCapster = document.querySelector('input[name="book-capster"]:checked')?.value || 'Surya';
+            const queue = getQueue();
+            const bookedSlots = new Set(
+                queue
+                    .filter(q => chosenCapster === 'Siapa Saja' ? true : q.capster === chosenCapster)
+                    .map(q => q.bookingTime)
+            );
+            const prevValue = preferred || select.value;
+
+            select.innerHTML = BOOKING_SLOTS.map(slot => {
+                const taken = bookedSlots.has(slot);
+                return `<option value="${slot}" ${taken ? 'disabled' : ''}>${slot} WIB ${taken ? '(Terpakai)' : '(Tersedia)'}</option>`;
+            }).join('');
+
+            const firstFree = BOOKING_SLOTS.find(s => !bookedSlots.has(s)) || BOOKING_SLOTS[0];
+            if (prevValue && !bookedSlots.has(prevValue)) {
+                select.value = prevValue;
+            } else {
+                select.value = firstFree;
+            }
+
+            const availableCount = BOOKING_SLOTS.length - bookedSlots.size;
+            const quickEl = document.getElementById('book-quick-slots');
+            if (quickEl) {
+                const preview = BOOKING_SLOTS.filter(s => !bookedSlots.has(s)).slice(0, 6);
+                quickEl.innerHTML = preview.map(slot => {
+                    const active = select.value === slot;
+                    return `<button type="button" onclick="setBookingSlot('${slot}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${active ? 'bg-gold-500 text-charcoal-950 border-gold-500' : 'bg-charcoal-950 text-zinc-300 border-charcoal-700 hover:border-gold-500/60'}">${slot}</button>`;
+                }).join('');
+            }
+            if (statusEl) {
+                statusEl.className = availableCount > 0 ? 'text-[11px] text-emerald-400 mt-1.5' : 'text-[11px] text-rose-400 mt-1.5';
+                statusEl.textContent = availableCount > 0 ? `${availableCount} slot tersedia untuk ${chosenCapster} hari ini.` : `Semua slot untuk ${chosenCapster} penuh.`;
+            }
+        }
+
+        function setBookingSlot(slot) {
+            const select = document.getElementById('book-time');
+            select.value = slot;
+            renderBookingTimeSlots(slot);
+        }
+
+        function selectNearestFreeSlot() {
+            const select = document.getElementById('book-time');
+            const currentLabel = getCurrentWibSlotLabel();
+            const startIdx = Math.max(0, BOOKING_SLOTS.indexOf(currentLabel));
+            const ordered = [...BOOKING_SLOTS.slice(startIdx), ...BOOKING_SLOTS.slice(0, startIdx)];
+            const free = ordered.find(slot => {
+                const opt = Array.from(select.options).find(o => o.value === slot);
+                return opt && !opt.disabled;
+            });
+            if (free) {
+                setBookingSlot(free);
+                showToast(`Slot kosong terdekat: ${free} WIB`, 'info');
+            } else {
+                showToast('Tidak ada slot kosong.', 'error');
+            }
+        }
+
+        function renderBookingServices() {
+            const list = document.getElementById('book-services-list');
+            list.innerHTML = SERVICES.map((s, idx) => `
+                <label class="cursor-pointer flex items-center justify-between p-3 rounded-xl bg-charcoal-800 border border-charcoal-700 hover:border-gold-500/50 transition">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" name="book-service" value="${s.id}" ${idx === 0 ? 'checked' : ''} onchange="updateBookingTotal()" class="rounded accent-amber-500 w-4 h-4">
+                        <div>
+                            <p class="text-xs font-bold text-white">${s.name}</p>
+                            <p class="text-[10px] text-zinc-400">${s.duration}</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-gold-400">${formatRupiah(s.price)}</span>
+                </label>
+            `).join('');
+            updateBookingTotal();
+        }
+
+        function updateBookingTotal() {
+            const ids = Array.from(document.querySelectorAll('input[name="book-service"]:checked')).map(cb => cb.value);
+            const total = SERVICES.filter(s => ids.includes(s.id)).reduce((sum, s) => sum + s.price, 0);
+            document.getElementById('book-total-display').textContent = formatRupiah(total);
+        }
+
+        function setPublicQueueFilter(filter) {
+            publicQueueFilter = filter;
+            ['ALL', 'Surya', 'Asep'].forEach(key => {
+                const btn = document.getElementById(`pq-filter-${key}`);
+                btn.className = key === filter
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gold-500 text-charcoal-950 transition'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-400 hover:text-white transition';
+            });
+            renderPublicQueueBoard();
+        }
+
+        function renderPublicQueueBoard() {
+            const allQueue = getQueue();
+            const heroCount = document.getElementById('hero-waiting-count');
+            if (heroCount) heroCount.textContent = `${allQueue.filter(q => q.status !== 'serving').length} Orang`;
+
+            const queue = allQueue.filter(q => publicQueueFilter === 'ALL' || q.capster === publicQueueFilter);
+            const serving = queue.filter(q => q.status === 'serving');
+            const waiting = queue.filter(q => q.status !== 'serving');
+
+            const servingGrid = document.getElementById('public-serving-grid');
+            servingGrid.innerHTML = serving.length === 0
+                ? `<div class="sm:col-span-2 p-4 rounded-xl bg-charcoal-950 border border-charcoal-800 text-xs text-zinc-500 text-center">Belum ada pelanggan yang sedang dipangkas.</div>`
+                : serving.map(q => `
+                    <div class="p-4 rounded-xl bg-charcoal-950 border border-gold-500/40 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="px-3 py-2 rounded-xl bg-gold-500 text-charcoal-950 font-extrabold text-base">${q.number}</div>
+                            <div>
+                                <p class="text-sm font-bold text-white">${q.name}</p>
+                                <p class="text-[11px] text-zinc-400">Capster <strong class="text-gold-400">${q.capster}</strong> &bull; ${q.bookingTime || '-'} WIB</p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Dipangkas</span>
+                    </div>
+                `).join('');
+
+            document.getElementById('public-waiting-count').textContent = `${waiting.length} orang`;
+            const waitingList = document.getElementById('public-waiting-list');
+            waitingList.innerHTML = waiting.length === 0
+                ? `<div class="p-4 rounded-xl bg-charcoal-950 border border-charcoal-800 text-xs text-zinc-500 text-center">Antrian menunggu kosong.</div>`
+                : waiting.map(q => `
+                    <div class="p-3.5 rounded-xl bg-charcoal-950 border border-charcoal-800 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="px-2.5 py-1.5 rounded-lg bg-charcoal-800 text-gold-400 font-extrabold text-sm">${q.number}</div>
+                            <div>
+                                <p class="text-sm font-semibold text-white">${q.name}</p>
+                                <p class="text-[11px] text-zinc-400">${q.services.map(s => s.name).join(', ')} &bull; <span class="text-gold-400 font-semibold">${q.bookingTime || '-'} WIB</span></p>
+                            </div>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-charcoal-800 text-zinc-300">${q.capster}</span>
+                    </div>
+                `).join('');
+        }
+
+        document.getElementById('public-booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('book-name').value.trim();
+            const phone = document.getElementById('book-phone').value.trim();
+            const chosenCapster = document.querySelector('input[name="book-capster"]:checked').value;
+            const bookingTime = document.getElementById('book-time').value;
+            const paymentMethod = document.querySelector('input[name="book-payment"]:checked').value;
+            const serviceIds = Array.from(document.querySelectorAll('input[name="book-service"]:checked')).map(cb => cb.value);
+            const selectedServices = SERVICES.filter(s => serviceIds.includes(s.id));
+
+            if (!name || !bookingTime || selectedServices.length === 0) {
+                showToast('Lengkapi nama, jam booking, dan minimal 1 layanan.', 'error');
+                return;
+            }
+
+            const counter = Number(localStorage.getItem(STORAGE_KEYS.COUNTER) || '0') + 1;
+            localStorage.setItem(STORAGE_KEYS.COUNTER, String(counter));
+            const number = 'A-' + String(counter).padStart(2, '0');
+            const total = selectedServices.reduce((sum, s) => sum + s.price, 0);
+
+            const queue = getQueue();
+            const newItem = {
+                id: 'q_' + Date.now(),
+                number,
+                name,
+                phone,
+                capster: chosenCapster,
+                bookingTime,
+                paymentMethod,
+                services: selectedServices,
+                total,
+                status: 'waiting'
+            };
+            queue.push(newItem);
+            localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
+
+            const ahead = queue.filter(q => q.capster === chosenCapster && q.id !== newItem.id).length;
+            activeTicketData = {
+                number,
+                name,
+                capster: chosenCapster,
+                bookingTime,
+                servicesText: selectedServices.map(s => s.name).join(', '),
+                totalText: formatRupiah(total)
+            };
+
+            document.getElementById('ticket-number').textContent = number;
+            document.getElementById('ticket-est').textContent = ahead === 0 ? 'Antrian berikutnya!' : `Estimasi tunggu: ~${ahead * 20} menit (${ahead} di depan)`;
+            document.getElementById('ticket-name').textContent = name;
+            document.getElementById('ticket-capster').textContent = chosenCapster;
+            document.getElementById('ticket-time').textContent = `${bookingTime} WIB`;
+            document.getElementById('ticket-services').textContent = activeTicketData.servicesText;
+            document.getElementById('ticket-total').textContent = activeTicketData.totalText;
+
+            openModal('modal-ticket');
+            e.target.reset();
+            renderBookingServices();
+            renderPublicAll();
+            showToast(`Tiket ${number} (${bookingTime} WIB) berhasil dibuat!`);
+        });
+
+        function copyTicketSummary() {
+            if (!activeTicketData) return;
+            const t = activeTicketData;
+            const text = `Pangkas O (10:00–22:00 WIB) - Tiket ${t.number}\nNama: ${t.name}\nCapster: ${t.capster}\nJam Booking: ${t.bookingTime} WIB\nLayanan: ${t.servicesText}\nEstimasi: ${t.totalText}`;
+            copyToClipboardFallback(text, 'Ringkasan tiket disalin!');
+        }
+
+        function switchKasirTab(tab) {
+            ['overview', 'walkin', 'history', 'settings'].forEach(key => {
+                document.getElementById(`kpanel-${key}`).classList.toggle('hidden', key !== tab);
+                const btn = document.getElementById(`ktab-${key}`);
+                btn.className = key === tab
+                    ? 'px-4 py-2 rounded-xl text-xs font-bold bg-gold-500 text-charcoal-950 transition'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold bg-charcoal-800 text-zinc-300 hover:text-white transition';
+            });
+            if (tab === 'walkin') {
+                renderPaymentServices(['s1']);
+                renderPaymentTimeOptions();
+            }
+            if (tab === 'history') renderHistoryTable();
+        }
+
+        function renderKasirAll() {
+            const history = getHistory();
+            const queue = getQueue();
+            const capsters = getCapsters();
+
+            const totalRev = history.reduce((sum, tx) => sum + Number(tx.total || 0), 0);
+            const suryaRev = history.filter(tx => tx.capster === 'Surya').reduce((sum, tx) => sum + Number(tx.total || 0), 0);
+            const asepRev = history.filter(tx => tx.capster === 'Asep').reduce((sum, tx) => sum + Number(tx.total || 0), 0);
+
+            document.getElementById('stat-revenue').textContent = formatRupiah(totalRev);
+            document.getElementById('stat-tx-count').textContent = String(history.length);
+            document.getElementById('stat-waiting').textContent = String(queue.length);
+            document.getElementById('stat-surya-rev').textContent = formatRupiah(suryaRev);
+            document.getElementById('stat-asep-rev').textContent = formatRupiah(asepRev);
+
+            const maxRev = Math.max(suryaRev, asepRev, 1);
+            document.getElementById('bar-surya-rev').style.width = `${Math.round((suryaRev / maxRev) * 100)}%`;
+            document.getElementById('bar-asep-rev').style.width = `${Math.round((asepRev / maxRev) * 100)}%`;
+
+            document.getElementById('kasir-capsters-controls').innerHTML = capsters.map((c, idx) => `
+                <div class="bg-charcoal-900 border border-charcoal-800 rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-white">${c.name}</p>
+                        <p class="text-xs text-zinc-400">${c.available ? 'Tersedia' : 'Sibuk'}</p>
+                    </div>
+                    <button type="button" onclick="toggleCapsterAvailability(${idx})" class="px-3.5 py-2 rounded-xl text-xs font-bold ${c.available ? 'bg-amber-500/15 text-gold-400 border border-gold-500/40' : 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/40'}">
+                        ${c.available ? 'Set Sibuk' : 'Set Tersedia'}
+                    </button>
+                </div>
+            `).join('');
+
+            const qList = document.getElementById('kasir-queue-list');
+            qList.innerHTML = queue.length === 0
+                ? `<p class="text-xs text-zinc-500">Tidak ada antrian aktif.</p>`
+                : queue.map(q => `
+                    <div class="p-4 rounded-xl bg-charcoal-950 border border-charcoal-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-gold-500 text-charcoal-950 font-extrabold text-xs">${q.number}</span>
+                                <span class="font-bold text-white text-sm">${q.name}</span>
+                                <span class="text-[11px] px-2 py-0.5 rounded-full ${q.status === 'serving' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-charcoal-800 text-zinc-300'}">${q.status === 'serving' ? 'Dipangkas' : 'Menunggu'}</span>
+                            </div>
+                            <p class="text-xs text-zinc-400 mt-1">Capster: <strong class="text-gold-400">${q.capster}</strong> &bull; ${q.bookingTime || '-'} WIB &bull; ${q.services.map(s => s.name).join(', ')} (${formatRupiah(q.total)})</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${q.status !== 'serving' ? `<button type="button" onclick="callQueueItem('${q.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold">Panggil</button>` : ''}
+                            <button type="button" onclick="completeQueueItem('${q.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Selesai &amp; Bayar</button>
+                            <button type="button" onclick="cancelQueueItem('${q.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold">Batal</button>
+                        </div>
+                    </div>
+                `).join('');
+        }
+
+        function toggleCapsterAvailability(idx) {
+            const capsters = getCapsters();
+            capsters[idx].available = !capsters[idx].available;
+            localStorage.setItem(STORAGE_KEYS.CAPSTERS, JSON.stringify(capsters));
+            renderKasirAll();
+            showToast(`Status ${capsters[idx].name} diperbarui.`);
+        }
+
+        function callQueueItem(id) {
+            const queue = getQueue().map(q => q.id === id ? { ...q, status: 'serving' } : q);
+            localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
+            renderKasirAll();
+            showToast('Pelanggan dipanggil.');
+        }
+
+        function cancelQueueItem(id) {
+            const queue = getQueue().filter(q => q.id !== id);
+            localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue));
+            renderKasirAll();
+            showToast('Antrian dibatalkan.', 'info');
+        }
+
+        function completeQueueItem(id) {
+            const queue = getQueue();
+            const item = queue.find(q => q.id === id);
+            if (!item) return;
+            localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(queue.filter(q => q.id !== id)));
+            switchKasirTab('walkin');
+            document.getElementById('pay-name').value = item.name;
+            document.getElementById('pay-capster').value = item.capster === 'Siapa Saja' ? 'Surya' : item.capster;
+            renderPaymentTimeOptions(item.bookingTime || '');
+            renderPaymentServices(item.services.map(s => s.id));
+            document.getElementById('pay-cash').value = String(item.total);
+            updatePaymentChange();
+            showToast(`Antrian ${item.number} siap dibayar.`);
+        }
+
+        function renderPaymentServices(selectedIds = ['s1']) {
+            const list = document.getElementById('pay-services-list');
+            list.innerHTML = SERVICES.map(s => `
+                <label class="cursor-pointer flex items-center justify-between p-2.5 rounded-xl bg-charcoal-800 border border-charcoal-700">
+                    <div class="flex items-center gap-2.5">
+                        <input type="checkbox" name="pay-service" value="${s.id}" ${selectedIds.includes(s.id) ? 'checked' : ''} onchange="updatePaymentChange()" class="rounded accent-amber-500 w-4 h-4">
+                        <span class="text-xs font-bold text-white">${s.name}</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-gold-400">${formatRupiah(s.price)}</span>
+                </label>
+            `).join('');
+            updatePaymentChange();
+        }
+
+        function renderPaymentTimeOptions(selectedTime = '') {
+            const select = document.getElementById('pay-time');
+            select.innerHTML = BOOKING_SLOTS.map(slot => `<option value="${slot}" ${slot === selectedTime ? 'selected' : ''}>${slot} WIB</option>`).join('');
+        }
+
+        function updatePaymentChange() {
+            const ids = Array.from(document.querySelectorAll('input[name="pay-service"]:checked')).map(cb => cb.value);
+            const selected = SERVICES.filter(s => ids.includes(s.id));
+            const total = selected.reduce((sum, s) => sum + s.price, 0);
+            const method = document.getElementById('pay-method').value;
+            const cashInput = document.getElementById('pay-cash');
+            if (method !== 'Tunai') cashInput.value = String(total);
+            const cash = Number(cashInput.value || 0);
+            const change = Math.max(0, cash - total);
+            document.getElementById('pay-total-display').textContent = formatRupiah(total);
+            document.getElementById('pay-change-display').textContent = formatRupiah(change);
+        }
+
+        document.getElementById('kasir-payment-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('pay-name').value.trim() || 'Walk-in';
+            const capster = document.getElementById('pay-capster').value;
+            const bookingTime = document.getElementById('pay-time').value;
+            const method = document.getElementById('pay-method').value;
+            const ids = Array.from(document.querySelectorAll('input[name="pay-service"]:checked')).map(cb => cb.value);
+            const selected = SERVICES.filter(s => ids.includes(s.id));
+            if (selected.length === 0) {
+                showToast('Pilih minimal 1 layanan.', 'error');
+                return;
+            }
+            const total = selected.reduce((sum, s) => sum + s.price, 0);
+            const cash = method === 'Tunai' ? Number(document.getElementById('pay-cash').value || 0) : total;
+            if (method === 'Tunai' && cash < total) {
+                showToast('Uang diterima kurang dari total tagihan.', 'error');
+                return;
+            }
+            const history = getHistory();
+            const tx = {
+                id: 'INV-' + String(history.length + 1).padStart(3, '0') + '-' + Date.now().toString().slice(-3),
+                date: new Date().toISOString(),
+                name,
+                capster,
+                bookingTime,
+                services: selected,
+                total,
+                method,
+                cash,
+                change: Math.max(0, cash - total)
+            };
+            history.unshift(tx);
+            localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
+            renderKasirAll();
+            showReceipt(tx);
+            showToast('Transaksi berhasil disimpan!');
+        });
+
+        function showReceipt(tx) {
+            activeReceiptTx = tx;
+            const itemsHtml = tx.services.map(s => `<div class="flex justify-between"><span>${s.name}</span><span>${formatRupiah(s.price)}</span></div>`).join('');
+            document.getElementById('receipt-content').innerHTML = `
+                <div class="text-center border-b border-dashed border-zinc-400 pb-2">
+                    <p class="font-bold text-sm">PANGKAS O — BARBERSHOP</p>
+                    <p class="text-[10px]">Buka Setiap Hari: 10:00 – 22:00 WIB</p>
+                </div>
+                <div class="space-y-1">
+                    <div class="flex justify-between"><span>No</span><span>${tx.id}</span></div>
+                    <div class="flex justify-between"><span>Tanggal</span><span>${formatDateTime(tx.date)}</span></div>
+                    <div class="flex justify-between"><span>Pelanggan</span><span>${tx.name}</span></div>
+                    <div class="flex justify-between"><span>Capster</span><span>${tx.capster}</span></div>
+                    <div class="flex justify-between"><span>Jam</span><span>${tx.bookingTime || '-'} WIB</span></div>
+                </div>
+                <div class="border-t border-b border-dashed border-zinc-400 py-2 space-y-1">${itemsHtml}</div>
+                <div class="space-y-1 font-bold">
+                    <div class="flex justify-between"><span>TOTAL</span><span>${formatRupiah(tx.total)}</span></div>
+                    <div class="flex justify-between font-normal"><span>Metode</span><span>${tx.method}</span></div>
+                    <div class="flex justify-between font-normal"><span>Bayar</span><span>${formatRupiah(tx.cash)}</span></div>
+                    <div class="flex justify-between font-normal"><span>Kembali</span><span>${formatRupiah(tx.change)}</span></div>
+                </div>
+                <p class="text-center text-[10px] pt-2">Terima kasih atas kunjungan Anda!</p>
+            `;
+            openModal('modal-receipt');
+        }
+
+        function buildReceiptText(tx) {
+            const itemsText = tx.services.map(s => `- ${s.name}: ${formatRupiah(s.price)}`).join('\n');
+            return `*PANGKAS O — BARBERSHOP*\nBuka Setiap Hari: 10:00 – 22:00 WIB\nNo: ${tx.id}\nTanggal: ${formatDateTime(tx.date)}\nPelanggan: ${tx.name}\nCapster: ${tx.capster}\nJam: ${tx.bookingTime || '-'} WIB\n\n${itemsText}\n\n*TOTAL: ${formatRupiah(tx.total)}*\nMetode: ${tx.method}\nBayar: ${formatRupiah(tx.cash)}\nKembali: ${formatRupiah(tx.change)}`;
+        }
+
+        function copyReceiptText() {
+            if (!activeReceiptTx) return;
+            copyToClipboardFallback(buildReceiptText(activeReceiptTx), 'Teks struk disalin!');
+        }
+
+        function sendReceiptWhatsApp() {
+            if (!activeReceiptTx) return;
+            window.open(`https://wa.me/?text=${encodeURIComponent(buildReceiptText(activeReceiptTx))}`, '_blank');
+        }
+
+        function renderHistoryTable() {
+            const q = (document.getElementById('history-search')?.value || '').toLowerCase();
+            const capFilter = document.getElementById('history-capster-filter')?.value || 'ALL';
+            const rows = getHistory().filter(tx => {
+                const matchCap = capFilter === 'ALL' || tx.capster === capFilter;
+                const matchQ = !q || tx.name.toLowerCase().includes(q) || tx.id.toLowerCase().includes(q);
+                return matchCap && matchQ;
+            });
+
+            const tbody = document.getElementById('history-table-body');
+            tbody.innerHTML = rows.length === 0
+                ? `<tr><td colspan="9" class="py-6 text-center text-zinc-500">Belum ada transaksi.</td></tr>`
+                : rows.map(tx => `
+                    <tr>
+                        <td class="py-3 px-4 font-mono text-gold-400">${tx.id}</td>
+                        <td class="py-3 px-4 text-zinc-400">${formatDateTime(tx.date)}</td>
+                        <td class="py-3 px-4 font-semibold text-white">${tx.name}</td>
+                        <td class="py-3 px-4">${tx.capster}</td>
+                        <td class="py-3 px-4">${tx.bookingTime || '-'}</td>
+                        <td class="py-3 px-4">${tx.services.map(s => s.name).join(', ')}</td>
+                        <td class="py-3 px-4">${tx.method}</td>
+                        <td class="py-3 px-4 text-right font-bold text-gold-400">${formatRupiah(tx.total)}</td>
+                        <td class="py-3 px-4 text-center">
+                            <div class="inline-flex gap-1">
+                                <button type="button" onclick='showReceipt(${JSON.stringify(tx)})' class="px-2.5 py-1.5 rounded-lg bg-charcoal-800 text-gold-400 hover:bg-gold-500 hover:text-charcoal-950" title="Struk">
+                                    <i data-lucide="receipt" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button type="button" onclick='deleteHistoryTx("${tx.id}")' class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500 hover:text-white" title="Hapus">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `).join('');
+            lucide.createIcons();
+        }
+
+        function deleteHistoryTx(id) {
+            openConfirmModal('Hapus Transaksi?', `Transaksi ${id} akan dihapus dari riwayat.`, () => {
+                const updated = getHistory().filter(tx => tx.id !== id);
+                localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(updated));
+                renderKasirAll();
+                renderHistoryTable();
+                showToast(`Transaksi ${id} dihapus.`, 'info');
+            });
+        }
+
+        function exportHistoryCSV() {
+            const rows = getHistory();
+            const header = ['ID', 'Tanggal', 'Pelanggan', 'Capster', 'Jam', 'Layanan', 'Metode', 'Total'];
+            const lines = [header.join(',')];
+            rows.forEach(tx => {
+                lines.push([
+                    tx.id,
+                    `"${formatDateTime(tx.date)}"`,
+                    `"${tx.name}"`,
+                    tx.capster,
+                    tx.bookingTime || '',
+                    `"${tx.services.map(s => s.name).join(' + ')}"`,
+                    tx.method,
+                    tx.total
+                ].join(','));
+            });
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `riwayat-pangkas-o-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('CSV berhasil diekspor!');
+        }
+
+        document.getElementById('change-pin-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const pin = document.getElementById('new-pin-input').value.trim();
+            if (!/^\d{4}$/.test(pin)) {
+                showToast('PIN harus 4 digit angka.', 'error');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.PIN, pin);
+            e.target.reset();
+            showToast('PIN kasir berhasil diperbarui!');
+        });
+
+        function openResetConfirm() {
+            openConfirmModal('Reset Semua Data?', 'Antrian, riwayat, dan PIN akan kembali ke awal (PIN: 1234).', () => {
+                initStorage(true);
+                renderKasirAll();
+                renderPublicAll();
+                renderHistoryTable();
+                showToast('Data berhasil di-reset.', 'info');
+            });
+        }
+
+        function backupDataJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                pin: localStorage.getItem(STORAGE_KEYS.PIN) || '1234',
+                capsters: getCapsters(),
+                queue: getQueue(),
+                history: getHistory(),
+                counter: localStorage.getItem(STORAGE_KEYS.COUNTER) || '0'
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup-pangkas-o-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON berhasil diunduh!');
+        }
+
+        function restoreDataJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(String(reader.result || '{}'));
+                    if (!Array.isArray(data.queue) || !Array.isArray(data.history)) {
+                        showToast('Format JSON tidak valid.', 'error');
+                        return;
+                    }
+                    if (data.pin) localStorage.setItem(STORAGE_KEYS.PIN, String(data.pin));
+                    if (Array.isArray(data.capsters)) localStorage.setItem(STORAGE_KEYS.CAPSTERS, JSON.stringify(data.capsters));
+                    localStorage.setItem(STORAGE_KEYS.QUEUE, JSON.stringify(data.queue));
+                    localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(data.history));
+                    if (data.counter !== undefined) localStorage.setItem(STORAGE_KEYS.COUNTER, String(data.counter));
+                    renderKasirAll();
+                    renderPublicAll();
+                    renderHistoryTable();
+                    showToast('Data berhasil dipulihkan!');
+                } catch {
+                    showToast('Gagal membaca file JSON.', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function renderPublicAll() {
+            renderPublicPrices();
+            renderPublicCapsters();
+            renderBookingTimeSlots();
+            renderPublicQueueBoard();
+            lucide.createIcons();
+        }
+
+        document.getElementById('footer-year').textContent = String(new Date().getFullYear());
+        initStorage(false);
+        renderBookingServices();
+        renderPublicAll();
+        updateWibStatusBadge();
+        setInterval(updateWibStatusBadge, 60000);
+    </script>
+</body>
+</html>
